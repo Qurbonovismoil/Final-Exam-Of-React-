@@ -5,6 +5,7 @@ import { useProfileUIStore } from "@/src/store/useProfileUIStore";
 import { Plus, Edit2, Trash2, GraduationCap, Calendar, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 interface EducationSectionProps {
   userId: number;
@@ -15,6 +16,7 @@ export function EducationSection({ userId, isOwner }: EducationSectionProps) {
   const { data: educationList, isLoading } = useEducationQuery(userId);
   const deleteMutation = useDeleteEducationMutation();
   const setEditEducationOpen = useProfileUIStore((s) => s.setEditEducationOpen);
+  const t = useTranslations("Profile");
 
   if (isLoading) {
     return (
@@ -37,8 +39,8 @@ export function EducationSection({ userId, isOwner }: EducationSectionProps) {
     <div className="aj-card p-8">
       <div className="flex items-center justify-between mb-8">
          <div>
-            <h2 className="text-xl font-black text-foreground">Таҳсилот</h2>
-            <p className="text-xs text-muted-foreground mt-1">Муассисаҳои таълимие, ки шумо хатм кардаед</p>
+            <h2 className="text-xl font-black text-foreground">{t("education")}</h2>
+            <p className="text-xs text-muted-foreground mt-1">{t("education_desc")}</p>
          </div>
          {isOwner && (
            <Button 
@@ -47,7 +49,7 @@ export function EducationSection({ userId, isOwner }: EducationSectionProps) {
              size="sm" 
              className="rounded-xl font-bold border-primary/20 text-primary hover:bg-primary hover:text-white transition-all"
            >
-             <Plus className="w-4 h-4 mr-2" /> Илова
+             <Plus className="w-4 h-4 mr-2" /> {t("add")}
            </Button>
          )}
       </div>
@@ -56,7 +58,7 @@ export function EducationSection({ userId, isOwner }: EducationSectionProps) {
         {(!educationList || educationList.length === 0) ? (
           <div className="py-10 text-center border-2 border-dashed border-muted rounded-3xl">
              <GraduationCap size={40} className="text-muted-foreground/20 mx-auto mb-3" />
-             <p className="text-muted-foreground text-sm font-medium">Маълумот дар бораи таҳсилот илова нашудааст</p>
+             <p className="text-muted-foreground text-sm font-medium">{t("no_education")}</p>
           </div>
         ) : (
           <div className="space-y-8 relative before:absolute before:inset-0 before:ml-[23px] before:w-0.5 before:bg-gradient-to-b before:from-primary/20 before:via-primary/5 before:to-transparent">
@@ -85,7 +87,7 @@ export function EducationSection({ userId, isOwner }: EducationSectionProps) {
                        
                        <div className="flex items-center gap-2 mt-3 text-xs text-muted-foreground font-medium">
                           <Calendar size={12} className="text-primary/60" />
-                          <span>{edu.startYear || "N/A"} — {edu.endYear || "То ҳол"}</span>
+                          <span>{edu.startYear || "N/A"} — {edu.endYear || t("present")}</span>
                        </div>
                     </div>
 

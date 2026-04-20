@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 interface ProfileHeaderProps {
   userId: number;
@@ -25,6 +26,8 @@ interface ProfileHeaderProps {
 export function ProfileHeader({ userId, isOwner }: ProfileHeaderProps) {
   const { data: profile, isLoading } = useProfileQuery(userId);
   const setEditBasicOpen = useProfileUIStore((s) => s.setEditBasicOpen);
+  const t = useTranslations("Profile");
+  const c = useTranslations("Common");
 
   if (isLoading) {
     return (
@@ -39,9 +42,9 @@ export function ProfileHeader({ userId, isOwner }: ProfileHeaderProps) {
     );
   }
 
-  const fullName = profile?.fullName || (profile?.firstName ? `${profile.firstName} ${profile.lastName || ""}`.trim() : `Корбари AI-JOB`);
-  const headline = profile?.headline || "Мутахассиси соҳаи технология";
-  const about = profile?.about || "Дар бораи худ маълумот илова кунед...";
+  const fullName = profile?.fullName || (profile?.firstName ? `${profile.firstName} ${profile.lastName || ""}`.trim() : t("default_user"));
+  const headline = profile?.headline || t("default_headline");
+  const about = profile?.about || t("add_about");
   const photoUrl = profile?.photoUrl;
   const backgroundUrl = profile?.backgroundPhotoUrl;
 
@@ -69,7 +72,7 @@ export function ProfileHeader({ userId, isOwner }: ProfileHeaderProps) {
              size="sm" 
              className="absolute top-4 right-4 rounded-full opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 backdrop-blur-md"
           >
-             <Edit2 size={14} className="mr-2" /> Тағйири замина
+             <Edit2 size={14} className="mr-2" /> {t("change_background")}
           </Button>
         )}
       </div>
@@ -109,11 +112,11 @@ export function ProfileHeader({ userId, isOwner }: ProfileHeaderProps) {
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-sm text-muted-foreground font-medium">
                    <div className="flex items-center gap-1.5">
                       <MapPin size={14} className="text-primary" />
-                      {profile?.location || "Душанбе, Тоҷикистон"}
+                      {profile?.location || c("location_tj")}
                    </div>
                    <div className="flex items-center gap-1.5">
                       <Award size={14} className="text-primary" />
-                      <span>500+ пайвастҳо</span>
+                      <span>500+ {t("connections").toLowerCase()}</span>
                    </div>
                    <div className="flex items-center gap-1.5">
                       <Globe size={14} className="text-primary" />
@@ -130,15 +133,15 @@ export function ProfileHeader({ userId, isOwner }: ProfileHeaderProps) {
                 onClick={() => setEditBasicOpen(true)}
                 className="rounded-xl font-bold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 px-6"
               >
-                <Edit2 className="w-4 h-4 mr-2" /> Таҳрир
+                <Edit2 className="w-4 h-4 mr-2" /> {t("edit")}
               </Button>
             ) : (
               <>
                 <Button className="rounded-xl font-bold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 px-6">
-                  <UserPlus className="w-4 h-4 mr-2" /> Пайваст шудан
+                  <UserPlus className="w-4 h-4 mr-2" /> {t("connect_btn")}
                 </Button>
                 <Button variant="outline" className="rounded-xl font-bold border-primary/20 text-primary hover:bg-primary/5 px-6">
-                  <Mail className="w-4 h-4 mr-2" /> Паём
+                  <Mail className="w-4 h-4 mr-2" /> {t("message_btn")}
                 </Button>
               </>
             )}
@@ -151,10 +154,15 @@ export function ProfileHeader({ userId, isOwner }: ProfileHeaderProps) {
         {/* About Section - Integrated into Header Card for Cohesion */}
         <div className="mt-10 pt-8 border-t border-border/60">
            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-black text-foreground">Дар бораи ман</h2>
+              <h2 className="text-xl font-black text-foreground">{t("about_me")}</h2>
               {isOwner && (
-                 <Button variant="ghost" size="sm" className="h-8 text-xs font-bold rounded-lg text-primary hover:bg-primary/5">
-                    Таҳрир
+                 <Button 
+                   onClick={() => setEditBasicOpen(true)}
+                   variant="ghost" 
+                   size="sm" 
+                   className="h-8 text-xs font-bold rounded-lg text-primary hover:bg-primary/5"
+                 >
+                    {t("edit")}
                  </Button>
               )}
            </div>

@@ -36,7 +36,7 @@ import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/src/store/useAuthStore";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 
 export default function FeedPage() {
   const [content, setContent] = useState("");
@@ -491,6 +491,7 @@ function PostCard({
   const [commentText, setCommentText] = useState("");
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const currentUserId = useAuthStore((s) => s.user?.id);
+  const locale = useLocale();
   const t = useTranslations("Feed");
 
   const getMediaUrl = (url: string | undefined | null) => {
@@ -579,7 +580,7 @@ function PostCard({
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Clock size={12} />
                   <span>
-                    {new Date(post.createdAt).toLocaleDateString("tg-TJ", {
+                    {new Date(post.createdAt).toLocaleDateString(locale === "en" ? "en-US" : "tg-TJ", {
                       day: "numeric",
                       month: "long",
                     })}

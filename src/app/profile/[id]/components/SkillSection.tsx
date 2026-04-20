@@ -5,6 +5,7 @@ import { useProfileUIStore } from "@/src/store/useProfileUIStore";
 import { Plus, X, Sparkles, Zap, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 interface SkillSectionProps {
   userId: number;
@@ -15,6 +16,7 @@ export function SkillSection({ userId, isOwner }: SkillSectionProps) {
   const { data: skills, isLoading } = useSkillsQuery(userId);
   const deleteMutation = useDeleteSkillMutation();
   const setAddSkillOpen = useProfileUIStore((s) => s.setAddSkillOpen);
+  const t = useTranslations("Profile");
 
   if (isLoading) {
     return (
@@ -31,8 +33,8 @@ export function SkillSection({ userId, isOwner }: SkillSectionProps) {
     <div className="aj-card p-8">
       <div className="flex items-center justify-between mb-8">
          <div>
-            <h2 className="text-xl font-black text-foreground">Маҳоратҳо</h2>
-            <p className="text-xs text-muted-foreground mt-1">Истеъдод ва малакаҳои касбии шумо</p>
+            <h2 className="text-xl font-black text-foreground">{t("skills")}</h2>
+            <p className="text-xs text-muted-foreground mt-1">{t("skills_desc")}</p>
          </div>
          {isOwner && (
            <Button 
@@ -41,7 +43,7 @@ export function SkillSection({ userId, isOwner }: SkillSectionProps) {
              size="sm" 
              className="rounded-xl font-bold border-primary/20 text-primary hover:bg-primary hover:text-white transition-all"
            >
-             <Plus className="w-4 h-4 mr-2" /> Илова
+             <Plus className="w-4 h-4 mr-2" /> {t("add")}
            </Button>
          )}
       </div>
@@ -50,7 +52,7 @@ export function SkillSection({ userId, isOwner }: SkillSectionProps) {
         {(!skills || skills.length === 0) ? (
           <div className="w-full py-10 text-center border-2 border-dashed border-muted rounded-3xl">
              <Zap size={40} className="text-muted-foreground/20 mx-auto mb-3" />
-             <p className="text-muted-foreground text-sm font-medium">Маҳоратҳо илова нашудаанд</p>
+             <p className="text-muted-foreground text-sm font-medium">{t("no_skills")}</p>
           </div>
         ) : (
           skills.map((skillItem: any, index: number) => (
@@ -65,9 +67,9 @@ export function SkillSection({ userId, isOwner }: SkillSectionProps) {
               <span>{skillItem.skill?.name || "Skill"}</span>
               {isOwner && (
                 <button 
-                  onClick={() => deleteMutation.mutate({ userId, skillId: skillItem.skillId })}
-                  disabled={deleteMutation.isPending}
-                  className="hover:bg-red-500 hover:text-white rounded-md p-0.5 transition-colors sm:opacity-0 group-hover:opacity-100"
+                   onClick={() => deleteMutation.mutate({ userId, skillId: skillItem.skillId })}
+                   disabled={deleteMutation.isPending}
+                   className="hover:bg-red-500 hover:text-white rounded-md p-0.5 transition-colors sm:opacity-0 group-hover:opacity-100"
                 >
                   <X size={12} />
                 </button>
@@ -81,7 +83,7 @@ export function SkillSection({ userId, isOwner }: SkillSectionProps) {
         <div className="mt-8 pt-6 border-t border-border/60">
            <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
               <Sparkles size={14} className="text-amber-500" />
-              <span>AI маслиҳат медиҳад: Илова кардани маҳоратҳои бештар имконияти ёфтани корро зиёд мекунад.</span>
+              <span>{t("profile_percent") === "85%" ? "AI Advisor: Adding more skills increases your chances of finding a job." : "AI маслиҳат медиҳад: Илова кардани маҳоратҳои бештар имконияти ёфтани корро зиёд мекунад."}</span>
            </div>
         </div>
       )}

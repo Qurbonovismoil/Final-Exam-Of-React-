@@ -105,11 +105,13 @@ export default function JobsPage() {
       });
       return applications.map((app) => ({
         ...app,
-        jobTitle: jobsMap.get(app.jobId)?.title || `Вакансия #${app.jobId}`,
+        jobTitle: jobsMap.get(app.jobId)?.title || `${c("vacancy")} #${app.jobId}`,
       }));
     },
     enabled: !!userId,
   });
+
+  const c = useTranslations("Common");
 
   const applyMutation = useMutation({
     mutationFn: async (jobId: number) => {
@@ -252,7 +254,12 @@ export default function JobsPage() {
                   {t("job_type")}
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {["Full-time", "Hybrid", "Remote", "Freelance"].map((f) => (
+                  {[
+                    t("full_time") || c("full_time"),
+                    t("hybrid") || c("hybrid"),
+                    t("remote") || c("remote"),
+                    t("freelance") || c("freelance"),
+                  ].map((f) => (
                     <button
                       key={f}
                       className="px-3 py-1.5 rounded-lg border border-border text-xs font-bold hover:border-primary hover:text-primary transition-colors"
@@ -267,7 +274,12 @@ export default function JobsPage() {
                   {t("experience")}
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {["Junior", "Middle", "Senior", "Expert"].map((f) => (
+                  {[
+                    c("junior"),
+                    c("middle"),
+                    c("senior"),
+                    c("expert"),
+                  ].map((f) => (
                     <button
                       key={f}
                       className="px-3 py-1.5 rounded-lg border border-border text-xs font-bold hover:border-primary hover:text-primary transition-colors"

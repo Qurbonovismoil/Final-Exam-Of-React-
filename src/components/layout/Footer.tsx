@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Globe, Mail, Users, MessageSquare } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export function Footer() {
   const pathname = usePathname();
   const currentYear = new Date().getFullYear();
+  const t = useTranslations("Footer");
+  const nt = useTranslations("Navbar");
 
   if (pathname.startsWith("/auth") || pathname.startsWith("/messages")) {
     return null;
@@ -14,29 +17,28 @@ export function Footer() {
 
   const footerSections = [
     {
-      title: "Платформа",
+      title: t("platform"),
       links: [
-        { label: "Ҷустуҷӯи кор", href: "/jobs" },
-        { label: "Ширкатҳо", href: "/organization" },
-        { label: "Шабака", href: "/network" },
-        { label: "AI Ёвар", href: "/ai" },
+        { label: nt("jobs"), href: "/jobs" },
+        { label: nt("companies"), href: "/organization" },
+        { label: nt("network"), href: "/network" },
+        { label: nt("ai_assistant"), href: "/ai" },
       ],
     },
     {
-      title: "Барои ширкатҳо",
+      title: t("for_companies"),
       links: [
-        { label: "Эълони кор", href: "/jobs" },
-        { label: "Ҷустуҷӯи талантҳо", href: "/network" },
-        { label: "Маркетинги бренд", href: "/organization" },
+        { label: nt("register"), href: "/auth/register" },
+        { label: nt("login"), href: "/auth/login" },
       ],
     },
     {
-      title: "Дастгирӣ",
+      title: t("support"),
       links: [
-        { label: "Маркази кӯмак", href: "#" },
-        { label: "Шартҳои истифода", href: "#" },
-        { label: "Сиёсати махфият", href: "#" },
-        { label: "Тамос бо мо", href: "#" },
+        { label: t("help_center"), href: "#" },
+        { label: t("terms_of_use"), href: "#" },
+        { label: t("privacy_policy"), href: "#" },
+        { label: t("contact_us"), href: "#" },
       ],
     },
   ];
@@ -56,8 +58,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-muted-foreground text-sm max-w-sm leading-relaxed">
-              AI-JOB - Ин шабакаи муосири касбӣ барои ҷустуҷӯи кор, кашфи
-              истеъдодҳо ва равандҳои кории аз ҷониби AI таъминшуда мебошад.
+              {t("about_description")}
             </p>
             <div className="flex items-center gap-4">
               <a
@@ -116,22 +117,22 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="pt-12 mt-12 border-t border-border flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex flex-col md:flex-row items-center gap-6 text-xs text-muted-foreground font-medium">
-            <span>© {currentYear} AI-JOB. Ҳамаи ҳуқуқҳо маҳфузанд.</span>
+            <span>© {currentYear} AI-JOB. {t("all_rights_reserved")}.</span>
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1.5 cursor-pointer hover:text-primary transition-colors">
-                <Globe size={14} /> Тоҷикӣ
+                <Globe size={14} /> {nt("home") === "Home" ? "English" : "Тоҷикӣ"}
               </span>
             </div>
           </div>
           <div className="flex items-center gap-8 text-xs text-muted-foreground font-medium">
             <Link href="#" className="hover:text-primary transition-colors">
-              Роҳнамо
+              {t("guide")}
             </Link>
             <Link href="#" className="hover:text-primary transition-colors">
-              Махфият
+              {t("privacy")}
             </Link>
             <Link href="#" className="hover:text-primary transition-colors">
-              Шартҳо
+              {t("terms")}
             </Link>
           </div>
         </div>

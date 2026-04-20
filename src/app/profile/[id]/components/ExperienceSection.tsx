@@ -6,6 +6,7 @@ import { Plus, Edit2, Trash2, Briefcase, Calendar, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/src/lib/utils";
+import { useLocale, useTranslations } from "next-intl";
 
 interface ExperienceSectionProps {
   userId: number;
@@ -16,6 +17,9 @@ export function ExperienceSection({ userId, isOwner }: ExperienceSectionProps) {
   const { data: experiences, isLoading } = useExperienceQuery(userId);
   const deleteMutation = useDeleteExperienceMutation();
   const setEditExperienceOpen = useProfileUIStore((s) => s.setEditExperienceOpen);
+  const t = useTranslations("Profile");
+  const c = useTranslations("Common");
+  const locale = useLocale();
 
   if (isLoading) {
     return (
@@ -36,15 +40,15 @@ export function ExperienceSection({ userId, isOwner }: ExperienceSectionProps) {
 
   const formatExperienceDate = (date: string) => {
     if (!date) return "";
-    return new Date(date).toLocaleDateString("tg-TJ", { month: "short", year: "numeric" });
+    return new Date(date).toLocaleDateString(locale === "en" ? "en-US" : "tg-TJ", { month: "short", year: "numeric" });
   };
 
   return (
     <div className="aj-card p-8">
       <div className="flex items-center justify-between mb-8">
          <div>
-            <h2 className="text-xl font-black text-foreground">Таҷрибаи корӣ</h2>
-            <p className="text-xs text-muted-foreground mt-1">Рӯйхати ҷойҳои кории қаблии шумо</p>
+            <h2 className="text-xl font-black text-foreground">{t("experience")}</h2>
+            <p className="text-xs text-muted-foreground mt-1">{t("experience_desc")}</p>
          </div>
          {isOwner && (
            <Button 
@@ -53,7 +57,7 @@ export function ExperienceSection({ userId, isOwner }: ExperienceSectionProps) {
              size="sm" 
              className="rounded-xl font-bold border-primary/20 text-primary hover:bg-primary hover:text-white transition-all"
            >
-             <Plus className="w-4 h-4 mr-2" /> Илова
+             <Plus className="w-4 h-4 mr-2" /> {t("add")}
            </Button>
          )}
       </div>
@@ -62,7 +66,7 @@ export function ExperienceSection({ userId, isOwner }: ExperienceSectionProps) {
         {(!experiences || experiences.length === 0) ? (
           <div className="py-10 text-center border-2 border-dashed border-muted rounded-3xl">
              <Briefcase size={40} className="text-muted-foreground/20 mx-auto mb-3" />
-             <p className="text-muted-foreground text-sm font-medium">Таҷрибаи корӣ илова нашудааст</p>
+             <p className="text-muted-foreground text-sm font-medium">{t("no_experience")}</p>
           </div>
         ) : (
           <div className="relative space-y-8 before:absolute before:inset-0 before:ml-[23px] before:w-0.5 before:bg-gradient-to-b before:from-primary/20 before:via-primary/5 before:to-transparent">
@@ -87,13 +91,13 @@ export function ExperienceSection({ userId, isOwner }: ExperienceSectionProps) {
                        <div className="flex items-center gap-2 mt-1 font-semibold text-foreground/80">
                           <span>{exp.companyName}</span>
                           <span className="w-1 h-1 rounded-full bg-muted-foreground/40" />
-                          <span className="text-muted-foreground text-xs">Full-time</span>
+                          <span className="text-muted-foreground text-xs">{c("full_time")}</span>
                        </div>
                        
                        <div className="flex flex-wrap items-center gap-x-4 mt-3 text-xs text-muted-foreground font-medium">
                           <div className="flex items-center gap-1.5">
                              <Calendar size={12} className="text-primary/60" />
-                             {formatExperienceDate(exp.startDate)} — {exp.endDate ? formatExperienceDate(exp.endDate) : "То ҳол"}
+                             {formatExperienceDate(exp.startDate)} — {exp.endDate ? formatExperienceDate(exp.endDate) : t("present")}
                           </div>
                           {exp.location && (
                              <div className="flex items-center gap-1.5">
