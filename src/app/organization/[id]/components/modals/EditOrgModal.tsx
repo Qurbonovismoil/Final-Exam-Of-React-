@@ -91,7 +91,7 @@ export function EditOrgModal({ orgId }: { orgId: string }) {
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg relative z-10 overflow-hidden border border-border/50"
+          className="bg-white dark:bg-zinc-950 rounded-[2rem] shadow-2xl w-full max-w-lg relative z-10 overflow-hidden border border-border/50"
         >
           {/* Header */}
           <div className="p-8 pb-4 flex items-center justify-between">
@@ -126,7 +126,7 @@ export function EditOrgModal({ orgId }: { orgId: string }) {
                   <Input
                     {...register("name")}
                     placeholder="TechSomon LLC"
-                    className="h-12 rounded-xl bg-secondary/30 border-border/50 focus:bg-white transition-all pl-4 text-sm font-medium"
+                    className="h-12 rounded-xl bg-secondary/30 border-border/50 focus:bg-white dark:focus:bg-zinc-900 transition-all pl-4 text-sm font-medium"
                   />
                   {errors.name && (
                     <p className="text-rose-500 text-[10px] font-black uppercase mt-1 pl-1">
@@ -143,7 +143,7 @@ export function EditOrgModal({ orgId }: { orgId: string }) {
                   </label>
                   <select
                     {...register("type")}
-                    className="w-full h-12 rounded-xl bg-secondary/30 border-border/50 border px-4 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 appearance-none bg-no-repeat bg-[right_1rem_center] bg-[length:1em_1em]"
+                    className="w-full h-12 rounded-xl bg-secondary/30 border-border/50 border px-4 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 appearance-none bg-no-repeat bg-[right_1rem_center] bg-[length:1em_1em] dark:bg-zinc-900/50"
                     style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='C19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")` }}
                   >
                     <option value="Company">Company</option>
@@ -174,7 +174,7 @@ export function EditOrgModal({ orgId }: { orgId: string }) {
                   {...register("description")}
                   rows={4}
                   placeholder="Маълумот дар бораи ширкат..."
-                  className="rounded-2xl bg-secondary/30 border-border/50 focus:bg-white transition-all text-sm font-medium min-h-[120px] p-4"
+                  className="rounded-2xl bg-secondary/30 border-border/50 focus:bg-white dark:focus:bg-zinc-900 transition-all text-sm font-medium min-h-[120px] p-4"
                 />
               </div>
 

@@ -103,7 +103,7 @@ export function AddPostModal({ orgId }: { orgId: string }) {
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-xl relative z-10 overflow-hidden border border-border/50"
+          className="bg-white dark:bg-zinc-950 rounded-[2.5rem] shadow-2xl w-full max-w-xl relative z-10 overflow-hidden border border-border/50"
         >
           {/* Header */}
           <div className="p-8 pb-4 flex items-center justify-between">
@@ -138,7 +138,7 @@ export function AddPostModal({ orgId }: { orgId: string }) {
                   {...register("content")}
                   rows={5}
                   placeholder={`Дар ширкати ${org.name || "мо"} чӣ чизи ҷолиб рӯй дод?`}
-                  className="rounded-4xl bg-secondary/30 border-border/50 focus:bg-white transition-all p-6 text-sm font-medium leading-relaxed min-h-[140px] border-2 focus:border-primary/20"
+                  className="rounded-4xl bg-secondary/30 border-border/50 focus:bg-white dark:focus:bg-zinc-900 transition-all p-6 text-sm font-medium leading-relaxed min-h-[140px] border-2 focus:border-primary/20"
                 />
                 {errors.content && (
                    <p className="text-rose-500 text-[10px] font-black uppercase mt-2 pl-2">
@@ -170,7 +170,7 @@ export function AddPostModal({ orgId }: { orgId: string }) {
                 ) : (
                   <label className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-border/60 rounded-4xl cursor-pointer bg-secondary/10 hover:bg-primary/5 hover:border-primary/40 transition-all group">
                     <div className="flex flex-col items-center justify-center space-y-3">
-                      <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
+                      <div className="w-12 h-12 rounded-2xl bg-white dark:bg-zinc-900 flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
                         <ImagePlus size={24} className="text-primary" />
                       </div>
                       <div className="text-center">

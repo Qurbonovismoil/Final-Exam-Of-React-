@@ -44,6 +44,17 @@ export const useOrganizationQuery = (id: string) => {
   });
 };
 
+export const useAllOrganizationsQuery = () => {
+  return useQuery({
+    queryKey: ["organizations"],
+    queryFn: async () => {
+      const { data } = await api.get(`/Organization`);
+      // The API might return { data: [...] } or an array directly
+      return data?.data !== undefined ? data.data : data;
+    },
+  });
+};
+
 export const useAddOrganizationMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({

@@ -79,7 +79,7 @@ export function AddJobModal({ orgId }: { orgId: string }) {
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-2xl relative z-10 overflow-hidden border border-border/50 my-8"
+          className="bg-white dark:bg-zinc-950 rounded-[2.5rem] shadow-2xl w-full max-w-2xl relative z-10 overflow-hidden border border-border/50 my-8"
         >
           {/* Header */}
           <div className="p-8 pb-4 flex items-center justify-between border-b border-border/40">
@@ -113,7 +113,7 @@ export function AddJobModal({ orgId }: { orgId: string }) {
                   <Input
                     {...register("title")}
                     placeholder="Масалан: Senior UI/UX Designer"
-                    className="h-14 rounded-2xl bg-secondary/30 border-border/50 focus:bg-white transition-all pl-5 text-sm font-bold"
+                    className="h-14 rounded-2xl bg-secondary/30 border-border/50 focus:bg-white dark:focus:bg-zinc-900 transition-all pl-5 text-sm font-bold"
                   />
                   {errors.title && (
                     <p className="text-rose-500 text-[10px] font-black uppercase mt-2 pl-2">
@@ -157,7 +157,7 @@ export function AddJobModal({ orgId }: { orgId: string }) {
                   </label>
                   <select 
                     {...register("jobType")} 
-                    className="w-full h-14 rounded-2xl bg-secondary/30 border-border/50 border px-5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 appearance-none bg-no-repeat bg-[right_1.25rem_center] bg-[length:1em_1em]"
+                    className="w-full h-14 rounded-2xl bg-secondary/30 border-border/50 border px-5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 appearance-none bg-no-repeat bg-[right_1.25rem_center] bg-[length:1em_1em] dark:bg-zinc-900/50"
                     style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='C19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")` }}
                   >
                     <option value="FullTime">Full Time</option>
@@ -188,7 +188,7 @@ export function AddJobModal({ orgId }: { orgId: string }) {
                   {...register("description")}
                   rows={6}
                   placeholder="Талабот ва шартҳои корро инҷо нависед..."
-                  className="rounded-[2rem] bg-secondary/30 border-border/50 focus:bg-white transition-all p-6 text-sm font-medium leading-relaxed min-h-[160px]"
+                  className="rounded-[2rem] bg-secondary/30 border-border/50 focus:bg-white dark:focus:bg-zinc-900 transition-all p-6 text-sm font-medium leading-relaxed min-h-[160px]"
                 />
               </div>
             </div>
