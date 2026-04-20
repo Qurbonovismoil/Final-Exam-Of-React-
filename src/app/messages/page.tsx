@@ -24,7 +24,11 @@ import {
   RefreshCw,
   AlertTriangle,
   ChevronLeft,
+  Smile,
+  Paperclip,
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useUploadImageMutation } from "@/src/hooks/usePost";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -300,6 +304,12 @@ export default function MessagesPage() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [isStickerPickerOpen, setIsStickerPickerOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [activeReactionMsgId, setActiveReactionMsgId] = useState<number | null>(null);
+  const [messageReactions, setMessageReactions] = useState<Record<number, string[]>>({});
 
   // Confirm modal hook
   const { confirm, modal: confirmModal } = useConfirm();
@@ -313,6 +323,7 @@ export default function MessagesPage() {
 
   // Mutations
   const sendMutation = useSendMessageMutation();
+  const uploadMutation = useUploadImageMutation();
   const createConvMutation = useCreateConversationMutation();
   const deleteConvMutation = useDeleteConversationMutation();
   const deleteMsgMutation = useDeleteMessageMutation();
@@ -398,6 +409,58 @@ export default function MessagesPage() {
       other?.fullName || other?.userName || other?.email || `Корбар #${otherId}`
     );
   };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !selectedConvId) return;
+
+    try {
+      setIsUploading(true);
+      const result = await uploadMutation.mutateAsync(file);
+      const url = result?.data || result;
+      
+      if (url) {
+        sendMutation.mutate({ conversationId: selectedConvId, content: url });
+      }
+    } catch (err) {
+      console.error("Upload failed", err);
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const sendSticker = (url: string) => {
+    if (!selectedConvId) return;
+    sendMutation.mutate({ conversationId: selectedConvId, content: `STK:${url}` });
+    setIsStickerPickerOpen(false);
+  };
+
+  const handleReact = (messageId: number, stickerUrl: string) => {
+    setMessageReactions(prev => {
+      const current = prev[messageId] || [];
+      if (current.includes(stickerUrl)) {
+        return { ...prev, [messageId]: current.filter(s => s !== stickerUrl) };
+      }
+      return { ...prev, [messageId]: [...current, stickerUrl] };
+    });
+    setActiveReactionMsgId(null);
+  };
+
+  const isImageUrl = (url: string) => /\.(jpg|jpeg|png|gif|webp)$/i.test(url) || url.startsWith("blob:");
+  const isVideoUrl = (url: string) => /\.(mp4|webm|ogg)$/i.test(url);
+  const isSticker = (content: string) => content.startsWith("STK:");
+
+  const STICKERS = [
+    "https://fonts.gstatic.com/s/e/notoemoji/latest/1f600/512.gif",
+    "https://fonts.gstatic.com/s/e/notoemoji/latest/1f60d/512.gif",
+    "https://fonts.gstatic.com/s/e/notoemoji/latest/1f602/512.gif",
+    "https://fonts.gstatic.com/s/e/notoemoji/latest/1f525/512.gif",
+    "https://fonts.gstatic.com/s/e/notoemoji/latest/1f44d/512.gif",
+    "https://fonts.gstatic.com/s/e/notoemoji/latest/1f680/512.gif",
+    "https://fonts.gstatic.com/s/e/notoemoji/latest/1f4aa/512.gif",
+    "https://fonts.gstatic.com/s/e/notoemoji/latest/1f389/512.gif",
+  ];
 
   // ── Render ──────────────────────────────────────────────────────────────────
 
@@ -605,9 +668,46 @@ export default function MessagesPage() {
                             isMe
                               ? "bg-emerald-600 text-white rounded-br-sm"
                               : "bg-card text-card-foreground border border-border shadow-sm rounded-bl-sm"
-                          }`}
+                          } ${isSticker(msg.content) ? "bg-transparent border-none shadow-none p-0" : ""}`}
                         >
-                          {msg.content}
+                          {isSticker(msg.content) ? (
+                            <img 
+                              src={msg.content.replace("STK:", "")} 
+                              alt="sticker" 
+                              className="w-24 h-24 object-contain"
+                            />
+                          ) : isImageUrl(msg.content) ? (
+                            <div className="space-y-2">
+                              <img 
+                                src={msg.content} 
+                                alt="image" 
+                                className="max-w-full rounded-lg cursor-pointer hover:opacity-90 transition"
+                                onClick={() => window.open(msg.content, "_blank")}
+                              />
+                            </div>
+                          ) : isVideoUrl(msg.content) ? (
+                            <video 
+                              src={msg.content} 
+                              controls 
+                              className="max-w-full rounded-lg"
+                            />
+                          ) : (
+                            msg.content
+                          )}
+
+                          {/* Reactions Display */}
+                          {messageReactions[msg.id]?.length > 0 && (
+                            <div className={`mt-2 flex flex-wrap gap-1 ${isMe ? "justify-end" : "justify-start"}`}>
+                              {messageReactions[msg.id].map((stk, idx) => (
+                                <div 
+                                  key={idx} 
+                                  className="w-6 h-6 bg-white dark:bg-zinc-800 rounded-full p-0.5 shadow-sm border border-border/50 animate-in zoom-in-50 duration-300"
+                                >
+                                  <img src={stk} alt="reaction" className="w-full h-full object-contain" />
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
                         <div
                           className={`flex items-center gap-2 ${isMe ? "flex-row-reverse" : ""}`}
@@ -615,6 +715,48 @@ export default function MessagesPage() {
                           <span className="text-xs text-muted-foreground">
                             {formatTime(msg.createdAt)}
                           </span>
+                          
+                          {/* Reaction Button */}
+                          <div className="relative">
+                            <button 
+                              onClick={() => setActiveReactionMsgId(activeReactionMsgId === msg.id ? null : msg.id)}
+                              className="opacity-0 group-hover:opacity-100 p-1 hover:bg-muted rounded-full text-muted-foreground transition"
+                              title="Иловаи реаксия"
+                            >
+                              <Smile size={12} />
+                            </button>
+                            
+                            <AnimatePresence>
+                              {activeReactionMsgId === msg.id && (
+                                <motion.div 
+                                  initial={{ opacity: 0, y: 5 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0, y: 5 }}
+                                  className="absolute bottom-full mb-2 left-0 flex flex-row bg-white dark:bg-card border border-border p-1.5 rounded-full shadow-xl z-30 gap-1.5 items-center"
+                                >
+                                  {STICKERS.slice(0, 5).map((stk, idx) => (
+                                    <button 
+                                      key={idx}
+                                      onClick={() => handleReact(msg.id, stk)}
+                                      className="w-7 h-7 hover:scale-125 transition active:scale-95 shrink-0"
+                                      title="Интихоби стикер"
+                                    >
+                                      <img src={stk} alt="react" className="w-full h-full" />
+                                    </button>
+                                  ))}
+                                  <div className="w-px h-4 bg-border mx-0.5" />
+                                  <button 
+                                    onClick={() => setActiveReactionMsgId(null)}
+                                    className="p-1 hover:bg-muted rounded-full"
+                                    title="Пӯшидан"
+                                  >
+                                    <X size={12} />
+                                  </button>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+
                           {/* Delete message button (only own messages) */}
                           {isMe && (
                             <button
@@ -640,28 +782,91 @@ export default function MessagesPage() {
             </div>
 
             {/* Message input */}
-            <div className="px-4 py-3 border-t border-border bg-background pb-20 md:pb-3">
-              <div className="flex items-center gap-2 bg-muted/30 border border-input rounded-2xl px-4 py-2 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition">
-                <input
-                  ref={inputRef}
-                  value={messageText}
-                  onChange={(e) => setMessageText(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Паём нависед... (Enter — ирсол)"
-                  className="flex-1 bg-transparent text-sm outline-none text-foreground placeholder:text-muted-foreground"
-                  disabled={sendMutation.isPending}
-                />
-                <button
-                  onClick={handleSend}
-                  disabled={!messageText.trim() || sendMutation.isPending}
-                  className="w-9 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-muted disabled:text-muted-foreground flex items-center justify-center text-white transition shrink-0"
-                >
-                  {sendMutation.isPending ? (
-                    <RefreshCw size={15} className="animate-spin" />
-                  ) : (
-                    <Send size={15} />
-                  )}
-                </button>
+            <div className="px-4 py-3 border-t border-border bg-background pb-20 md:pb-3 relative">
+              {/* Sticker Picker */}
+              <AnimatePresence>
+                {isStickerPickerOpen && (
+                  <motion.div 
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    className="absolute bottom-full left-4 mb-2 p-3 bg-white dark:bg-card border border-border rounded-2xl shadow-xl z-20 w-64"
+                  >
+                    <div className="flex items-center justify-between mb-2 px-1">
+                      <span className="text-xs font-bold text-muted-foreground uppercase">Стикерҳо</span>
+                      <button 
+                        onClick={() => setIsStickerPickerOpen(false)}
+                        title="Пӯшидан"
+                        className="p-1 hover:bg-muted rounded-full transition"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2">
+                      {STICKERS.map((url, i) => (
+                        <button 
+                          key={i} 
+                          onClick={() => sendSticker(url)}
+                          className="hover:bg-muted p-1 rounded-lg transition"
+                          title="Фиристодани стикер"
+                        >
+                          <img src={url} alt="sticker" className="w-full h-auto" />
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
+                  <input 
+                    type="file" 
+                    ref={fileInputRef} 
+                    className="hidden" 
+                    accept="image/*,video/*"
+                    onChange={handleFileUpload}
+                    title="Интихоби файл"
+                  />
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploading}
+                    className="w-9 h-9 rounded-full hover:bg-muted flex items-center justify-center text-muted-foreground transition"
+                    title="Замима кунед"
+                  >
+                    <Paperclip size={18} />
+                  </button>
+                  <button
+                    onClick={() => setIsStickerPickerOpen(!isStickerPickerOpen)}
+                    className="w-9 h-9 rounded-full hover:bg-muted flex items-center justify-center text-muted-foreground transition"
+                    title="Стикерҳо"
+                  >
+                    <Smile size={18} />
+                  </button>
+                </div>
+
+                <div className="flex-1 flex items-center gap-2 bg-muted/30 border border-input rounded-2xl px-4 py-2 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition">
+                  <input
+                    ref={inputRef}
+                    value={messageText}
+                    onChange={(e) => setMessageText(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Паём нависед... (Enter — ирсол)"
+                    className="flex-1 bg-transparent text-sm outline-none text-foreground placeholder:text-muted-foreground"
+                    disabled={sendMutation.isPending || isUploading}
+                  />
+                  <button
+                    onClick={handleSend}
+                    disabled={(!messageText.trim() && !isUploading) || sendMutation.isPending || isUploading}
+                    className="w-9 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-muted disabled:text-muted-foreground flex items-center justify-center text-white transition shrink-0"
+                  >
+                    {sendMutation.isPending || isUploading ? (
+                      <RefreshCw size={15} className="animate-spin" />
+                    ) : (
+                      <Send size={15} />
+                    )}
+                  </button>
+                </div>
               </div>
               <p className="text-xs text-muted-foreground mt-1 pl-1">
                 Enter — ирсол | Shift+Enter — хати нав
