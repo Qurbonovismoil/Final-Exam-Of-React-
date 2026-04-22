@@ -17,6 +17,8 @@ import {
   Trash2,
   ChevronLeft,
   ChevronRight,
+  Eye,
+  Users,
 } from "lucide-react";
 import {
   useFeedQuery,
@@ -36,6 +38,7 @@ import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/src/store/useAuthStore";
+import { useProfileQuery } from "@/src/hooks/useProfileQueries";
 import { useTranslations, useLocale } from "next-intl";
 
 export default function FeedPage() {
@@ -44,6 +47,26 @@ export default function FeedPage() {
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const t = useTranslations("Feed");
+
+  // Current user & profile
+  const authUser = useAuthStore((s) => s.user);
+  const { data: myProfile } = useProfileQuery(authUser?.id);
+
+  // Helper to build full URL for images
+  const getAvatarUrl = (url: string | undefined | null) => {
+    if (!url) return null;
+    return url.startsWith("http") ? url : `/${url}`;
+  };
+
+  const displayName =
+    myProfile?.fullName ||
+    (myProfile?.firstName
+      ? `${myProfile.firstName} ${myProfile.lastName || ""}`.trim()
+      : authUser?.fullName || "AI-JOB User");
+  const displayHeadline = myProfile?.headline || authUser?.role || "";
+  const displayLocation = myProfile?.location || "";
+  const avatarUrl = getAvatarUrl(myProfile?.photoUrl);
+  const initials = displayName.charAt(0).toUpperCase();
 
   // Mutations/Queries
   const { data: feedResponse, isLoading } = useFeedQuery();
@@ -117,37 +140,80 @@ export default function FeedPage() {
   return (
     <div className="w-full">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left Sidebar: User Profile Summary (Hidden on mobile/tablet) */}
+        {/* Left Sidebar: Real User Profile Summary */}
         <aside className="hidden lg:block lg:col-span-3 space-y-6">
-          <div className="aj-card overflow-hidden">
-            <div className="h-20 bg-linear-to-r from-primary/80 to-accent/80" />
-            <div className="px-6 pb-6 -mt-10 text-center">
-              <div className="inline-block p-1 bg-white rounded-2xl shadow-xl mb-3">
-                <div className="w-20 h-20 rounded-xl bg-muted flex items-center justify-center text-2xl font-black text-primary border-2 border-primary/5">
-                  U
-                </div>
+          <Link href={`/profile/${authUser?.id ?? "me"}`} className="block group">
+            <div className="aj-card overflow-hidden hover:shadow-lg transition-shadow cursor-pointer">
+              {/* Banner */}
+              <div className="h-20 bg-gradient-to-r from-primary/80 to-accent/80 relative">
+                {myProfile?.backgroundPhotoUrl && (
+                  <img
+                    src={getAvatarUrl(myProfile.backgroundPhotoUrl) || ""}
+                    alt=""
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                )}
               </div>
-              <h3 className="font-bold text-lg text-foreground">
-                {t("ai_job_user")}
-              </h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                {t("user_role")}
-              </p>
 
-              <div className="border-t border-border pt-4 mt-4 space-y-3 text-left">
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-muted-foreground">{t("viewers")}</span>
-                  <span className="font-bold text-primary">124</span>
+              <div className="px-5 pb-5 -mt-10 text-center">
+                {/* Avatar */}
+                <div className="inline-block p-1 bg-white dark:bg-card rounded-2xl shadow-xl mb-3">
+                  <div className="w-20 h-20 rounded-xl overflow-hidden bg-primary/10 flex items-center justify-center text-2xl font-black text-primary border-2 border-primary/5">
+                    {avatarUrl ? (
+                      <img
+                        src={avatarUrl}
+                        alt={displayName}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      initials
+                    )}
+                  </div>
                 </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-muted-foreground">
-                    {t("connections")}
-                  </span>
-                  <span className="font-bold text-primary">482</span>
+
+                {/* Name */}
+                <h3 className="font-bold text-base text-foreground leading-tight group-hover:text-primary transition-colors">
+                  {displayName}
+                </h3>
+
+                {/* Headline */}
+                {displayHeadline && (
+                  <p className="text-xs text-muted-foreground mt-1 mb-1 line-clamp-2">
+                    {displayHeadline}
+                  </p>
+                )}
+
+                {/* Location */}
+                {displayLocation && (
+                  <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground mt-1 mb-3">
+                    <MapPin size={11} className="text-primary" />
+                    <span>{displayLocation}</span>
+                  </div>
+                )}
+
+                {/* Stats */}
+                <div className="border-t border-border pt-4 mt-3 space-y-2.5 text-left">
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="flex items-center gap-1.5 text-muted-foreground">
+                      <Eye size={13} className="text-primary/70" />
+                      {t("viewers")}
+                    </span>
+                    <span className="font-bold text-primary">124</span>
+                  </div>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="flex items-center gap-1.5 text-muted-foreground">
+                      <Users size={13} className="text-primary/70" />
+                      {t("connections")}
+                    </span>
+                    <span className="font-bold text-primary">482</span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </Link>
 
           <div className="aj-card p-6">
             <h4 className="font-bold text-sm mb-4 flex items-center gap-2">
@@ -555,7 +621,10 @@ function PostCard({
       >
         <div className="p-4 md:p-5">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
+            <Link
+              href={`/profile/${post.userId}`}
+              className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+            >
               <div className="w-12 h-12 rounded-xl bg-muted border border-border/50 flex items-center justify-center font-bold text-primary overflow-hidden relative">
                 {post.authorImageUrl ? (
                   <img
@@ -587,7 +656,7 @@ function PostCard({
                   </span>
                 </div>
               </div>
-            </div>
+            </Link>
 
             <div className="flex items-center gap-1">
               {currentUserId === post.userId && (

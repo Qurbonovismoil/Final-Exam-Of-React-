@@ -204,7 +204,14 @@
     "message_btn": "Паём",
     "add_about": "Дар бораи худ маълумот илова кунед...",
     "default_headline": "Мутахассиси соҳаи технология",
-    "default_user": "Корбари AI-JOB"
+    "default_user": "Корбари AI-JOB",
+    "loading": "Боргузорӣ...",
+    "connection_sent": "Дархости пайвастшавӣ фиристода шуд!",
+    "connection_error": "Хато рӯй дод, дубора кӯшиш кунед",
+    "connection_removed": "Пайвастшавӣ хориҷ шуд",
+    "pending_btn": "Интизор...",
+    "accept_btn": "Қабул кун",
+    "connected_btn": "Пайваст"
   },
   "Organization": {
     "discover_opportunities": "Кашфи имкониятҳо",

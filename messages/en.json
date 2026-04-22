@@ -204,7 +204,14 @@
     "message_btn": "Message",
     "add_about": "Add information about yourself...",
     "default_headline": "Technology Professional",
-    "default_user": "AI-JOB User"
+    "default_user": "AI-JOB User",
+    "loading": "Loading...",
+    "connection_sent": "Connection request sent!",
+    "connection_error": "Error occurred, please try again",
+    "connection_removed": "Connection removed",
+    "pending_btn": "Pending...",
+    "accept_btn": "Accept",
+    "connected_btn": "Connected"
   },
   "Organization": {
     "discover_opportunities": "Discover Opportunities",
