@@ -1,8 +1,6 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useAuthStore } from "@/src/store/useAuthStore";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "@/src/store";
+import { logout } from "@/src/store/authSlice";
 import { useEffect, useState } from "react";
 import {
   BriefcaseBusiness,
@@ -18,27 +16,25 @@ import {
   Globe,
 } from "lucide-react";
 import { useNotificationsQuery } from "@/src/hooks/useNotification";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/src/i18n";
 import { ThemeToggle } from "@/src/components/ui/ThemeToggle";
+import { useI18n } from "@/src/i18n";
 
 export function Navbar() {
-  const pathname = usePathname();
-  const router = useRouter();
+  const location = useLocation();
+  const pathname = location.pathname;
+  const navigate = useNavigate();
   const t = useTranslations("Navbar");
+  const { locale, setLocale } = useI18n();
 
-  const [mounted, setMounted] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
-  const { user, logout } = useAuthStore((state) => state);
 
-  useEffect(() => {
-    // eslint-disable-next-line react-compiler/react-compiler
-    setMounted(true);
-  }, []);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((s) => s.auth.user);
 
   // Close dropdowns on route change
   useEffect(() => {
-    // eslint-disable-next-line react-compiler/react-compiler
     setUserDropdownOpen(false);
     setLangDropdownOpen(false);
   }, [pathname]);
@@ -93,21 +89,12 @@ export function Navbar() {
     );
   };
 
-  const changeLanguage = (lang: string) => {
-    document.cookie = `NEXT_LOCALE=${lang}; path=/; max-age=31536000`;
-    router.refresh();
-    setLangDropdownOpen(false);
-  };
-
-  if (!mounted)
-    return <div className="h-16 border-b border-border bg-background" />;
-
   return (
     <nav className="sticky top-0 z-50 border-b border-border/60 bg-white/80 dark:bg-black/80 backdrop-blur-[20px] shadow-sm transition-all duration-300">
       <div className="aj-page py-0 h-16 flex items-center justify-between">
         {/* Left: Brand Logo & Desktop Nav */}
         <div className="flex items-center gap-8 h-full">
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+          <Link to="/" className="flex items-center gap-2.5 group shrink-0">
             <span className="grid h-9 w-9 place-content-center rounded-xl bg-primary text-primary-foreground font-bold text-base shadow-lg shadow-primary/20 transition-transform group-hover:scale-105">
               A
             </span>
@@ -122,7 +109,7 @@ export function Navbar() {
               return (
                 <Link
                   key={link.href}
-                  href={link.href}
+                  to={link.href}
                   className={`aj-nav-link flex flex-col items-center justify-center px-4 h-full gap-1 transition-all ${
                     isActive ? "text-primary font-bold after:w-full" : ""
                   }`}
@@ -159,14 +146,14 @@ export function Navbar() {
             {langDropdownOpen && (
               <div className="absolute right-0 mt-2 w-32 bg-white dark:bg-card border border-border shadow-2xl rounded-2xl p-2 animate-in fade-in slide-in-from-top-2 duration-200">
                 <button
-                  onClick={() => changeLanguage("tj")}
-                  className="w-full flex items-center px-3 py-2.5 rounded-xl text-sm hover:bg-muted transition-colors font-medium"
+                  onClick={() => { setLocale("tj"); setLangDropdownOpen(false); }}
+                  className={`w-full flex items-center px-3 py-2.5 rounded-xl text-sm hover:bg-muted transition-colors font-medium ${locale === "tj" ? "text-primary" : ""}`}
                 >
                   Тоҷикӣ
                 </button>
                 <button
-                  onClick={() => changeLanguage("en")}
-                  className="w-full flex items-center px-3 py-2.5 rounded-xl text-sm hover:bg-muted transition-colors font-medium mt-1"
+                  onClick={() => { setLocale("en"); setLangDropdownOpen(false); }}
+                  className={`w-full flex items-center px-3 py-2.5 rounded-xl text-sm hover:bg-muted transition-colors font-medium mt-1 ${locale === "en" ? "text-primary" : ""}`}
                 >
                   English
                 </button>
@@ -208,7 +195,7 @@ export function Navbar() {
                     </p>
                   </div>
                   <Link
-                    href="/profile/me"
+                    to="/profile/me"
                     className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm hover:bg-muted transition-colors font-medium"
                   >
                     <UserCircle size={18} className="text-primary" />
@@ -216,8 +203,8 @@ export function Navbar() {
                   </Link>
                   <button
                     onClick={() => {
-                      logout();
-                      router.push("/auth/login");
+                      dispatch(logout());
+                      navigate("/auth/login");
                     }}
                     className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-destructive hover:bg-destructive/10 transition-colors font-medium mt-1"
                   >
@@ -229,19 +216,18 @@ export function Navbar() {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Link href="/auth/login">
+              <Link to="/auth/login">
                 <button className="px-5 py-2 text-sm font-semibold rounded-full hover:bg-muted transition-colors">
                   {t("login")}
                 </button>
               </Link>
-              <Link href="/auth/register">
+              <Link to="/auth/register">
                 <button className="px-5 py-2 text-sm font-semibold rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:scale-105 transition-all">
                   {t("register")}
                 </button>
               </Link>
             </div>
           )}
-
         </div>
       </div>
     </nav>

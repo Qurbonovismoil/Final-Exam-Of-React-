@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 import api from "../lib/axios";
 import { unwrapApiData } from "../lib/api-helpers";
 
@@ -83,7 +84,13 @@ export const useConnectionRecommendationsQuery = () => {
     queryKey: ["connections", "recommendations"],
     queryFn: async () => {
       try {
-        const { data } = await api.get("/Profile/by-user?paged=true&pageSize=20");
+        const BASE_URL = "https://backendaijob.onrender.com";
+        const token = localStorage.getItem("token");
+        const { data } = await axios.get(`${BASE_URL}/api/User/directory`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
         const result = unwrapApiData<any>(data);
         return Array.isArray(result) ? result : (result?.items || []);
       } catch {

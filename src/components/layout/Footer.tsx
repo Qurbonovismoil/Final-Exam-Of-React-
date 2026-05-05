@@ -1,15 +1,15 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, useLocation } from "react-router-dom";
 import { Globe, Mail, Users, MessageSquare } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/src/i18n";
+import { useI18n } from "@/src/i18n";
 
 export function Footer() {
-  const pathname = usePathname();
+  const location = useLocation();
+  const pathname = location.pathname;
   const currentYear = new Date().getFullYear();
   const t = useTranslations("Footer");
   const nt = useTranslations("Navbar");
+  const { locale } = useI18n();
 
   if (pathname.startsWith("/auth") || pathname.startsWith("/messages")) {
     return null;
@@ -49,7 +49,7 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-6">
-            <Link href="/" className="flex items-center gap-2 group">
+            <Link to="/" className="flex items-center gap-2 group">
               <span className="grid h-10 w-10 place-content-center rounded-xl bg-primary text-primary-foreground font-bold text-lg shadow-lg shadow-primary/20 transition-transform group-hover:scale-105">
                 A
               </span>
@@ -61,32 +61,16 @@ export function Footer() {
               {t("about_description")}
             </p>
             <div className="flex items-center gap-4">
-              <a
-                href="#"
-                title="LinkedIn"
-                className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300"
-              >
+              <a href="#" title="LinkedIn" className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300">
                 <Users size={18} />
               </a>
-              <a
-                href="#"
-                title="Twitter"
-                className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300"
-              >
+              <a href="#" title="Twitter" className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300">
                 <MessageSquare size={18} />
               </a>
-              <a
-                href="#"
-                title="Facebook"
-                className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300"
-              >
+              <a href="#" title="Facebook" className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300">
                 <Globe size={18} />
               </a>
-              <a
-                href="#"
-                title="Instagram"
-                className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300"
-              >
+              <a href="#" title="Instagram" className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300">
                 <Mail size={18} />
               </a>
             </div>
@@ -102,7 +86,7 @@ export function Footer() {
                 {section.links.map((link) => (
                   <li key={link.label}>
                     <Link
-                      href={link.href}
+                      to={link.href}
                       className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200 block"
                     >
                       {link.label}
@@ -120,20 +104,14 @@ export function Footer() {
             <span>© {currentYear} AI-JOB. {t("all_rights_reserved")}.</span>
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1.5 cursor-pointer hover:text-primary transition-colors">
-                <Globe size={14} /> {nt("home") === "Home" ? "English" : "Тоҷикӣ"}
+                <Globe size={14} /> {locale === "en" ? "English" : "Тоҷикӣ"}
               </span>
             </div>
           </div>
           <div className="flex items-center gap-8 text-xs text-muted-foreground font-medium">
-            <Link href="#" className="hover:text-primary transition-colors">
-              {t("guide")}
-            </Link>
-            <Link href="#" className="hover:text-primary transition-colors">
-              {t("privacy")}
-            </Link>
-            <Link href="#" className="hover:text-primary transition-colors">
-              {t("terms")}
-            </Link>
+            <Link to="#" className="hover:text-primary transition-colors">{t("guide")}</Link>
+            <Link to="#" className="hover:text-primary transition-colors">{t("privacy")}</Link>
+            <Link to="#" className="hover:text-primary transition-colors">{t("terms")}</Link>
           </div>
         </div>
       </div>

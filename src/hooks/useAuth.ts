@@ -1,9 +1,15 @@
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router-dom";
 import api from "../lib/axios";
-import { useAuthStore, UserRole } from "../store/useAuthStore";
+import { useAppDispatch } from "../store";
+import {
+  setToken,
+  setRefreshToken,
+  setUser,
+  UserRole,
+} from "../store/authSlice";
 
-// Утилита барои хондани маълумот аз дохили JWT Token
+// Utility to parse JWT token and extract user information
 function parseJwt(token: string) {
   try {
     const base64Url = token.split(".")[1];
@@ -13,37 +19,35 @@ function parseJwt(token: string) {
         .atob(base64)
         .split("")
         .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-        .join(""),
+        .join("")
     );
     return JSON.parse(jsonPayload);
-  } catch (e) {
+  } catch {
     return null;
   }
 }
 
 export const useLoginMutation = () => {
-  const router = useRouter();
-  const { setToken, setRefreshToken, setUser } = useAuthStore((state) => state);
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
   return useMutation({
-    mutationFn: async (payload: unknown) => {
+    mutationFn: async (payload: any) => {
+      // payload: { email, password }
       const response = await api.post("/Auth/login", payload);
-      // Тибқи ТЗ ва Backend, ҷавоб эҳтимол дохили response.data ё response.data.data ҷойгир аст
-      return response.data;
+      return response; // Return full response object to use res.data.data.token
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onSuccess: (res: any) => {
-      // Backend одатан { statusCode: 200, data: { token, refreshToken } } бармегардонад
-      const token = res?.data?.token || res?.token;
-      const refreshToken = res?.data?.refreshToken || res?.refreshToken;
+      // According to user request: res.data.data.token
+      const token = res.data.data.token;
+      const refreshToken = res.data.data.refreshToken;
 
       if (token) {
-        setToken(token);
+        // Redux setToken also saves to localStorage as "token" now
+        dispatch(setToken(token));
 
-        // Экстракт кардани User Role аз JWT
         const decoded = parseJwt(token);
         if (decoded) {
-          // Номи claimҳо вобаста ба ASP.NET Core метавонад фарқ кунад
           const role =
             decoded[
               "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"
@@ -65,34 +69,41 @@ export const useLoginMutation = () => {
 
           const fullName = decoded.fullName || decoded.name || email;
 
-          setUser({
-            id: Number(id),
-            email,
-            fullName,
-            role: role as UserRole,
-          });
+          dispatch(
+            setUser({
+              id: Number(id),
+              email,
+              fullName,
+              role: role as UserRole,
+            })
+          );
         }
       }
 
       if (refreshToken) {
-        setRefreshToken(refreshToken);
+        // Redux setRefreshToken also saves to localStorage as "refreshToken"
+        dispatch(setRefreshToken(refreshToken));
       }
 
-      router.push("/");
+      // After login success navigate to /
+      navigate("/");
     },
   });
 };
 
 export const useRegisterMutation = () => {
-  const router = useRouter();
+  const navigate = useNavigate();
 
   return useMutation({
-    mutationFn: async (payload: unknown) => {
+    mutationFn: async (payload: any) => {
+      // payload: { fullName, email, phoneNumber, password, role: "Candidate" }
       const response = await api.post("/Auth/register", payload);
       return response.data;
     },
     onSuccess: () => {
-      router.push("/auth/login");
+      // After register success navigate to /auth/login
+      // (User said /login, but app route is /auth/login)
+      navigate("/auth/login");
     },
   });
 };

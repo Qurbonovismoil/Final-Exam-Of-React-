@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 import api from "../lib/axios";
 
 // ==========================================
@@ -9,7 +10,16 @@ export const useProfileQuery = (userId: string | number | undefined) => {
     queryKey: ["userProfile", userId],
     queryFn: async () => {
       if (!userId) return null;
-      const { data } = await api.get(`/Profile/by-user/${userId}`);
+      
+      const BASE_URL = "https://backendaijob.onrender.com";
+      const token = localStorage.getItem("token");
+      
+      const { data } = await axios.get(`${BASE_URL}/api/Profile/by-user/${userId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+      
       return data.data || data; // handle Response wrapper
     },
     enabled: !!userId,
@@ -20,7 +30,10 @@ export const useAddProfileMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (payload: any) => {
-      const { data } = await api.post(`/Profile`, payload);
+      const isFormData = payload instanceof FormData;
+      const { data } = await api.post(`/Profile`, payload, {
+        headers: isFormData ? { "Content-Type": "multipart/form-data" } : {}
+      });
       return data;
     },
     onSuccess: () => {
@@ -33,7 +46,10 @@ export const useUpdateProfileMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, payload }: { id: number; payload: any }) => {
-      const { data } = await api.put(`/Profile/${id}`, payload);
+      const isFormData = payload instanceof FormData;
+      const { data } = await api.put(`/Profile/${id}`, payload, {
+        headers: isFormData ? { "Content-Type": "multipart/form-data" } : {}
+      });
       return data;
     },
     onSuccess: () => {
@@ -265,6 +281,23 @@ export const useDeleteProfileLanguageMutation = () => {
 };
 
 // ==========================================
-// 6. Shared UI Uploads / Tools
+// 6. Photo Upload
 // ==========================================
-// (Already exists in usePost.ts, but can abstract here if needed)
+export const useUploadPhotoMutation = () => {
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const BASE_URL = "https://backendaijob.onrender.com";
+      const token = localStorage.getItem("token");
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const { data } = await axios.post(`${BASE_URL}/api/Upload/photo`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
+      return data.data || data; // Expected to return the URL or file name
+    },
+  });
+};

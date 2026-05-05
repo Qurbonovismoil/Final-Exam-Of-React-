@@ -1,8 +1,5 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useAuthStore } from "@/src/store/useAuthStore";
+import { Link, useLocation } from "react-router-dom";
+import { useAppSelector } from "@/src/store";
 import {
   Home,
   MessageSquare,
@@ -12,12 +9,13 @@ import {
   Building2,
 } from "lucide-react";
 import { useNotificationsQuery } from "@/src/hooks/useNotification";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/src/i18n";
 
 export function BottomNav() {
-  const pathname = usePathname();
+  const location = useLocation();
+  const pathname = location.pathname;
   const t = useTranslations("Navbar");
-  const { user } = useAuthStore((state) => state);
+  const user = useAppSelector((s) => s.auth.user);
   const { data: notifications } = useNotificationsQuery(user?.id, !!user);
 
   if (pathname.startsWith("/auth") || !user) {
@@ -52,7 +50,7 @@ export function BottomNav() {
           return (
             <Link
               key={link.href}
-              href={link.href}
+              to={link.href}
               className={`flex flex-col items-center justify-center w-full h-full gap-1 transition-colors ${
                 isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
               }`}

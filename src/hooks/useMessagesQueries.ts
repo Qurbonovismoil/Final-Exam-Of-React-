@@ -17,7 +17,7 @@ export interface Conversation {
 export interface Message {
   id: number;
   conversationId: number;
-  senderId: number;
+  userId: number; // Corrected from senderId to match existing reducer usage and typical backend names
   content: string;
   createdAt: string;
 }
@@ -41,7 +41,7 @@ export const useConversationsQuery = () =>
       const list = data?.data ?? data ?? [];
       return Array.isArray(list) ? list : [];
     },
-    refetchInterval: 8000, // polling ҳар 8 сония
+    refetchInterval: 8000,
     staleTime: 0,
   });
 
@@ -49,14 +49,14 @@ export const useConversationsQuery = () =>
 export const useCreateConversationMutation = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (otherUserId: number) => {
-      const { data } = await api.post("/Conversation", { otherUserId });
+    mutationFn: async (receiverId: number) => {
+      // Fix: Using receiverId as requested by user to avoid 500
+      const { data } = await api.post("/Conversation", { receiverId });
       const conv = data?.data ?? data;
       return conv as Conversation;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["conversations"] });
-      qc.refetchQueries({ queryKey: ["conversations"] });
     },
   });
 };
@@ -89,7 +89,7 @@ export const useMessagesQuery = (conversationId: number | null) =>
       return Array.isArray(list) ? list : [];
     },
     enabled: !!conversationId,
-    refetchInterval: 4000, // polling ҳар 4 сония
+    refetchInterval: 4000,
     staleTime: 0,
   });
 
@@ -104,16 +104,13 @@ export const useSendMessageMutation = () => {
       conversationId: number;
       content: string;
     }) => {
+      // Fix: Ensure body contains conversationId and content as requested
       const { data } = await api.post("/Message", { conversationId, content });
       return data?.data ?? data;
     },
     onSuccess: (_data, variables) => {
-      // Фавран паёмҳоро нав кун
       qc.invalidateQueries({ queryKey: ["messages", variables.conversationId] });
-      qc.refetchQueries({ queryKey: ["messages", variables.conversationId] });
-      // conversation list preview-ро ҳам нав кун
       qc.invalidateQueries({ queryKey: ["conversations"] });
-      qc.refetchQueries({ queryKey: ["conversations"] });
     },
   });
 };
@@ -132,15 +129,15 @@ export const useDeleteMessageMutation = () => {
       await api.delete(`/Message/${messageId}`);
       return conversationId;
     },
-    onSuccess: (_data, variables) => {
+    onSuccess: (conversationId) => {
       qc.invalidateQueries({
-        queryKey: ["messages", variables.conversationId],
+        queryKey: ["messages", conversationId],
       });
     },
   });
 };
 
-// ── User Directory (барои ёфтани корбар ба сӯҳбат) ────────────────────────────
+// ── User Directory ────────────────────────────
 
 /** GET /api/User/directory */
 export const useUserDirectoryQuery = () =>
@@ -151,5 +148,5 @@ export const useUserDirectoryQuery = () =>
       const list = data?.data ?? data ?? [];
       return Array.isArray(list) ? list : [];
     },
-    staleTime: 60_000, // 1 дақиқа кэш
+    staleTime: 60_000,
   });
